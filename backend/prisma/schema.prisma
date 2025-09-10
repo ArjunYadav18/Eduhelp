@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Event {
+  id               String   @id @default(uuid())
+  title            String
+  description      String
+  category         String
+  date             DateTime
+  location         String
+  registrationLink String
+  organizer        String
+  prize            String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model User {
+  // CHANGED THIS LINE
+  id        String     @id @default(uuid())
+  email     String     @unique
+  name      String
+  password  String
+  role      Role       @default(STUDENT)
+  branch    String
+  semester  Int
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  resources Resource[]
+}
+
+model Resource {
+  // CHANGED THIS LINE
+  id            String   @id @default(uuid())
+  title         String
+  subject       String
+  category      String
+  branch        String
+  semester      Int
+  views         Int      @default(0)
+  downloadCount Int      @default(0)
+  rating        Float    @default(0)
+  size          String?
+  fileUrl       String
+  uploader    User     @relation(fields: [uploaderId], references: [id])
+  uploaderId  String
+  createdAt   DateTime @default(now())
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
