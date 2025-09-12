@@ -10,6 +10,8 @@ const Auth = ({ setUser, setActiveTab }) => {
     branch: 'SE',
     semester: '1',
   });
+  const [error, setError] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
 
   const branches = [
     { id: 'SE', name: 'Software Engineering' },
@@ -22,20 +24,40 @@ const Auth = ({ setUser, setActiveTab }) => {
     { id: 'BT', name: 'Biotechnology' },
   ];
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    // Mock authentication - in real app, this would call your backend API
-    const mockUser = {
-      name: formData.name || 'John Doe',
-      email: formData.email,
-      role: formData.email === 'admin@dtu.ac.in' ? 'admin' : 'student',
-      branch: formData.branch,
-      semester: parseInt(formData.semester),
-    };
-    
-    setUser(mockUser);
-    setActiveTab('home');
+    setError(null);
+    setIsLoading(true);
+
+    const url = isLogin 
+      ? 'http://localhost:5000/api/auth/login' 
+      : 'http://localhost:5000/api/auth/register';
+
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Something went wrong');
+      }
+
+      // On Success:
+      localStorage.setItem('token', data.token);
+      setUser(data.user);
+      setActiveTab('home');
+
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleInputChange = (e) => {
@@ -93,6 +115,7 @@ const Auth = ({ setUser, setActiveTab }) => {
                   id="email"
                   name="email"
                   type="email"
+                  autoComplete="email"
                   required
                   value={formData.email}
                   onChange={handleInputChange}
@@ -112,6 +135,7 @@ const Auth = ({ setUser, setActiveTab }) => {
                   id="password"
                   name="password"
                   type="password"
+                  autoComplete={isLogin ? "current-password" : "new-password"}
                   required
                   value={formData.password}
                   onChange={handleInputChange}
@@ -163,30 +187,32 @@ const Auth = ({ setUser, setActiveTab }) => {
               </>
             )}
 
+            {error && (
+              <div className="text-center p-2 bg-red-100 text-red-700 rounded-lg">
+                {error}
+              </div>
+            )}
+
             <button
               type="submit"
-              className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 px-4 rounded-lg font-semibold hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200"
+              disabled={isLoading}
+              className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 px-4 rounded-lg font-semibold hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {isLogin ? 'Sign In' : 'Create Account'}
+              {isLoading ? 'Processing...' : (isLogin ? 'Sign In' : 'Create Account')}
             </button>
 
             <div className="text-center">
               <button
                 type="button"
-                onClick={() => setIsLogin(!isLogin)}
+                onClick={() => {
+                  setIsLogin(!isLogin);
+                  setError(null);
+                }}
                 className="text-blue-600 hover:text-blue-700 font-medium"
               >
                 {isLogin ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}
               </button>
             </div>
-
-            {isLogin && (
-              <div className="text-center">
-                <p className="text-sm text-gray-600 mt-4">
-                  Demo: Use <span className="font-semibold">admin@dtu.ac.in</span> for admin access
-                </p>
-              </div>
-            )}
           </form>
         </div>
       </div>

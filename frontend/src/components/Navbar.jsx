@@ -11,6 +11,7 @@ const Navbar = ({ activeTab, setActiveTab, user, setUser }) => {
   ];
 
   const handleLogout = () => {
+    localStorage.removeItem('token');
     setUser(null);
     setActiveTab('home');
   };

@@ -11,23 +11,26 @@ function App() {
   const [user, setUser] = useState(null);
 
   const renderContent = () => {
-    if (!user && activeTab !== 'home' && activeTab !== 'auth') {
-      return <Auth setUser={setUser} setActiveTab={setActiveTab} />;
-    }
-
     switch (activeTab) {
       case 'home':
-        return <Hero />;
+        return <Hero setActiveTab={setActiveTab} user={user} />;
       case 'auth':
         return <Auth setUser={setUser} setActiveTab={setActiveTab} />;
+      
+      // --- Protected Routes Logic ---
+      // For each protected tab, we check if the `user` object exists.
+      // If it does, we show the component. If not, we show the Auth form.
       case 'resources':
-        return <Resources user={user} />;
+        return user ? <Resources user={user} /> : <Auth setUser={setUser} setActiveTab={setActiveTab} />;
+      
       case 'events':
-        return <Events user={user} />;
+        return user ? <Events user={user} /> : <Auth setUser={setUser} setActiveTab={setActiveTab} />;
+        
       case 'profile':
-        return <Profile user={user} setUser={setUser} />;
+        return user ? <Profile user={user} setUser={setUser} /> : <Auth setUser={setUser} setActiveTab={setActiveTab} />;
+
       default:
-        return <Hero />;
+        return <Hero setActiveTab={setActiveTab} user={user} />;
     }
   };
 
@@ -40,6 +43,8 @@ function App() {
         setUser={setUser}
       />
       {renderContent()}
+      {/* ensure Home/Hero can navigate via the app state */}
+      {/* if Hero is rendered by renderContent it will receive setActiveTab via the switch below */}
     </div>
   );
 }

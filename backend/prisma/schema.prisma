@@ -7,22 +7,7 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Event {
-  id               String   @id @default(uuid())
-  title            String
-  description      String
-  category         String
-  date             DateTime
-  location         String
-  registrationLink String
-  organizer        String
-  prize            String?
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
-}
-
 model User {
-  // CHANGED THIS LINE
   id        String     @id @default(uuid())
   email     String     @unique
   name      String
@@ -36,7 +21,6 @@ model User {
 }
 
 model Resource {
-  // CHANGED THIS LINE
   id            String   @id @default(uuid())
   title         String
   subject       String
@@ -48,9 +32,25 @@ model Resource {
   rating        Float    @default(0)
   size          String?
   fileUrl       String
-  uploader    User     @relation(fields: [uploaderId], references: [id])
-  uploaderId  String
+
+  uploader    User     @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+  // --- THIS LINE IS THE FIX ---
+  uploaderId  String   // Changed from Int to String
   createdAt   DateTime @default(now())
+}
+
+model Event {
+  id               String   @id @default(uuid())
+  title            String
+  description      String
+  category         String
+  date             DateTime
+  location         String
+  registrationLink String
+  organizer        String
+  prize            String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 }
 
 enum Role {
