@@ -8,16 +8,17 @@ datasource db {
 }
 
 model User {
-  id        String     @id @default(uuid())
-  email     String     @unique
-  name      String
-  password  String
-  role      Role       @default(STUDENT)
-  branch    String
-  semester  Int
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
-  resources Resource[]
+  id           String         @id @default(uuid())
+  email        String         @unique
+  name         String
+  password     String
+  role         Role           @default(STUDENT)
+  branch       String
+  semester     Int
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  resources    Resource[]
+  new_Resource new_Resource[]
 }
 
 model Resource {
@@ -32,11 +33,9 @@ model Resource {
   rating        Float    @default(0)
   size          String?
   fileUrl       String
-
-  uploader    User     @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
-  // --- THIS LINE IS THE FIX ---
-  uploaderId  String   // Changed from Int to String
-  createdAt   DateTime @default(now())
+  uploaderId    String
+  createdAt     DateTime @default(now())
+  uploader      User     @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
 }
 
 model Event {
@@ -51,6 +50,22 @@ model Event {
   prize            String?
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
+}
+
+model new_Resource {
+  id               Int       @id @default(autoincrement())
+  title            String
+  subject          String?
+  fileUrl          String
+  originalFilename String?
+  category         String
+  branch           String
+  semester         Int
+  size             String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime?
+  uploaderId       String
+  User             User      @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
 }
 
 enum Role {

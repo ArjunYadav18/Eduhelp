@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { User, Edit } from 'lucide-react';
 
 const Profile = ({ user, setUser }) => {
@@ -13,6 +13,9 @@ const Profile = ({ user, setUser }) => {
   // State for loading and error feedback
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState(null);
+
+  // State for user activity
+  const [activity, setActivity] = useState([]);
 
   // This function syncs the modal's data with the current user state when it opens
   const openEditModal = () => {
@@ -33,6 +36,22 @@ const Profile = ({ user, setUser }) => {
       </div>
     );
   }
+
+  // Fetch user activity
+  useEffect(() => {
+    if (!user) return;
+    const fetchActivity = async () => {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`http://localhost:5000/api/profile/activity`, {
+        headers: { Authorization: token ? `Bearer ${token}` : '' },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setActivity(data.uploads || []);
+      }
+    };
+    fetchActivity();
+  }, [user]);
 
   const handleEditSubmit = async (e) => {
     e.preventDefault();
@@ -118,26 +137,53 @@ const Profile = ({ user, setUser }) => {
           <p>More profile details and activity will be shown here.</p>
         </div>
 
+        {/* Recent Activity */}
+        <div className="mt-6">
+          <h4 className="font-semibold mb-2">Recent Activity</h4>
+          {activity.length === 0 ? (
+            <p>No recent activity.</p>
+          ) : (
+            activity.map((a) => (
+              <div key={a.id} className="py-2 border-b">
+                <div className="font-medium">{a.title}</div>
+                <div className="text-sm text-gray-500">
+                  {new Date(a.createdAt).toLocaleString()}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
         {/* Edit Profile Modal */}
         {showEditModal && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
-              <h3 className="text-2xl font-bold text-gray-900 mb-4">Edit Profile</h3>
+              <h3 className="text-2xl font-bold text-gray-900 mb-4">
+                Edit Profile
+              </h3>
               <form onSubmit={handleEditSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Full Name
+                  </label>
                   <input
                     type="text"
                     value={editData.name}
-                    onChange={(e) => setEditData({ ...editData, name: e.target.value })}
+                    onChange={(e) =>
+                      setEditData({ ...editData, name: e.target.value })
+                    }
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Branch</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Branch
+                  </label>
                   <select
                     value={editData.branch}
-                    onChange={(e) => setEditData({ ...editData, branch: e.target.value })}
+                    onChange={(e) =>
+                      setEditData({ ...editData, branch: e.target.value })
+                    }
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg"
                   >
                     {branches.map((branch) => (
@@ -148,10 +194,17 @@ const Profile = ({ user, setUser }) => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Semester</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Semester
+                  </label>
                   <select
                     value={editData.semester}
-                    onChange={(e) => setEditData({ ...editData, semester: parseInt(e.target.value, 10) })}
+                    onChange={(e) =>
+                      setEditData({
+                        ...editData,
+                        semester: parseInt(e.target.value, 10),
+                      })
+                    }
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg"
                   >
                     {[...Array(8)].map((_, i) => (
@@ -162,7 +215,9 @@ const Profile = ({ user, setUser }) => {
                   </select>
                 </div>
 
-                {saveError && <div className="text-center text-red-600">{saveError}</div>}
+                {saveError && (
+                  <div className="text-center text-red-600">{saveError}</div>
+                )}
 
                 <div className="flex space-x-3 pt-4">
                   <button

@@ -6,6 +6,8 @@ const Events = ({ user }) => {
   const [events, setEvents] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [newEvent, setNewEvent] = useState({ title: '', description: '', date: '', location: '' });
 
   // Function to format the date string from the database
   const formatDate = (dateString) => {
@@ -36,6 +38,23 @@ const Events = ({ user }) => {
 
     fetchEvents();
   }, []); // The empty array ensures this runs only once
+
+  const handleCreateEvent = async (e) => {
+    e.preventDefault();
+    const token = localStorage.getItem('token');
+    const res = await fetch(`http://localhost:5000/api/events`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: token ? `Bearer ${token}` : '' },
+      body: JSON.stringify(newEvent),
+    });
+    if (res.ok) {
+      setShowCreateModal(false);
+      // refresh events list
+    } else {
+      const text = await res.text();
+      alert('Create failed: ' + text);
+    }
+  };
 
   if (isLoading) {
     return <div className="text-center p-12">Loading events...</div>;
@@ -83,6 +102,27 @@ const Events = ({ user }) => {
             </div>
           ))}
         </div>
+
+        {/* Create Event Button and Modal */}
+        {user?.role === 'ADMIN' && (
+          <button onClick={() => setShowCreateModal(true)} className="bg-blue-600 text-white px-4 py-2 rounded">
+            Create Event
+          </button>
+        )}
+
+        {showCreateModal && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+            <form onSubmit={handleCreateEvent} className="bg-white p-6 rounded w-full max-w-md">
+              <input name="title" value={newEvent.title} onChange={e => setNewEvent({...newEvent, title: e.target.value})} placeholder="Title" className="w-full mb-2 p-2 border" />
+              <input name="date" type="date" value={newEvent.date} onChange={e => setNewEvent({...newEvent, date: e.target.value})} className="w-full mb-2 p-2 border" />
+              <textarea name="description" value={newEvent.description} onChange={e => setNewEvent({...newEvent, description: e.target.value})} className="w-full mb-2 p-2 border" />
+              <div className="flex justify-end space-x-2">
+                <button type="button" onClick={() => setShowCreateModal(false)} className="px-4 py-2 border rounded">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded">Create</button>
+              </div>
+            </form>
+          </div>
+        )}
       </div>
     </div>
   );
